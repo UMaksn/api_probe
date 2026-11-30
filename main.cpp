@@ -14,15 +14,28 @@ void arg_output(int argc, char* argv[])
     }
 }
 
-int create_log(const string& path, const string& url, bool status)
+int create_log(const string& path, const string& url, int status, const string& filename = "execution_info.txt")
 {
-    std::ofstream logger(path, std::ios::app);
-    if (!logger.is_open())
-    {        
+    std::ofstream logger((path+filename), std::ios::app);
+    if (!logger.is_open()){       
         return 3;
     } 
-    logger << "URL = " << url << "\nStatus = " << (status? "OK" : "ERROR");
+    logger << "URL = " << url << "\nStatus = " << status << ":" << (status? "ERROR" : "OK") << '\n';
+    logger.close();
+    if (status != 0){
+        return 4;
+    }
     return 0;
+}
+
+string dir_check(string path) {
+    if (path.empty()) {
+        return "./";
+    }
+    if (path.back() != '/') {
+        path.push_back('/');
+    }
+    return path;
 }
 
 int main(int argc, char* argv[]) {
@@ -31,19 +44,12 @@ int main(int argc, char* argv[]) {
         cout<<"Please enter the URL: "<<argv[0]<<" <url>\n";
         return 1;
     }
+    
     string url = argv[1];
-    string cmd = "curl -sS -f "+ url + " > ~/api_probe/log.txt";
+    string path = dir_check(argc > 2 ? argv[2] : "./");
+    string raw_file = path + "raw_log.txt";
+    string cmd = "curl -sS -f -m 5 \""+ url + "\" > \"" + raw_file + "\"";
     
     int status = std::system(cmd.c_str());
-
-    cout << status<<std::endl;
-    if (status != 0)
-    {
-        
-    }
-
-    arg_output(argc, argv);
-    
-
-    return 0;
+    return create_log(path, url, status);
 }

@@ -1,4 +1,6 @@
 api_test
+raw_log.txt
+execution_info.txt
 *.out
 *.log
 .vscode/
