@@ -18,12 +18,12 @@ int create_log(const string& path, const string& url, int status, const string& 
 {
     std::ofstream logger((path+filename), std::ios::app);
     if (!logger.is_open()){       
-        return 3;
+        return 2;
     } 
     logger << "URL = " << url << "\nStatus = " << status << ":" << (status? "ERROR" : "OK") << '\n';
     logger.close();
     if (status != 0){
-        return 4;
+        return 3;
     }
     return 0;
 }
